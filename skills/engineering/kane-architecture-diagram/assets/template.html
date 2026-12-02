@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!--
+MIT License
+
+Copyright (c) 2025 Cocoon AI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图书目录 · 查询架构</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #020617; color: #f8fafc; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+    h1, h2, p { margin: 0; }
+    .container { max-width: 1264px; margin: 0 auto; padding: 32px; }
+    .header { margin-bottom: 2rem; }
+    .header-row { display: flex; align-items: center; gap: 1rem; }
+    .pulse-dot { flex: 0 0 12px; height: 12px; border-radius: 50%; background: #22d3ee; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .5; } }
+    @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
+    h1 { font-size: 1.5rem; line-height: 1.4; letter-spacing: -.025em; }
+    .subtitle { margin: .5rem 0 0 1.75rem; color: #94a3b8; font-size: .875rem; line-height: 1.6; }
+    .diagram-container, .card { background: #0b1123; border: 1px solid #1e293b; }
+    .diagram-container { overflow-x: auto; padding: 1.5rem; border-radius: 1rem; }
+    .diagram-container svg { display: block; width: 100%; min-width: 700px; height: auto; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 1rem; margin-top: 2rem; }
+    .card { padding: 1.25rem; border-radius: .75rem; }
+    .card-header { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cyan { background: #22d3ee; } .emerald { background: #34d399; } .violet { background: #a78bfa; }
+    .card h2 { font-size: .875rem; }
+    .card p { color: #a5b2c4; font-size: .8rem; line-height: 1.7; }
+    .footer { margin-top: 1.5rem; color: #94a3b8; text-align: center; font-size: .75rem; }
+    .toolbar { position: relative; flex: none; margin-left: auto; }
+    .toolbar button { min-height: 32px; min-width: 32px; padding: .3rem .6rem; border: 1px solid #334155; border-radius: .375rem; background: #0f172a; color: #cbd5e1; font: inherit; cursor: pointer; }
+    .toolbar .toolbar-toggle { background: transparent; border-color: transparent; font-size: 1.25rem; }
+    .toolbar button:hover, .toolbar button:focus-visible { background: #1e293b; color: white; }
+    .toolbar-actions { position: absolute; z-index: 1; right: 0; top: 100%; padding: .5rem; background: #0f172a; border: 1px solid #334155; border-radius: .5rem; }
+    .toolbar-actions:not([hidden]) { display: flex; flex-wrap: wrap; gap: .4rem; width: max-content; max-width: min(16rem, 82vw); font-size: .75rem; }
+    .status { flex-basis: 100%; max-width: 16rem; color: #cbd5e1; line-height: 1.5; }
+    .status:empty { position: absolute; }
+    @media (max-width: 600px) { .container { padding: 16px; } .diagram-container { padding: 1rem; } }
+    @media print { .toolbar { display: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="container" id="report-container">
+    <!-- 替换页面标题、副标题和 SVG 的文字说明。 -->
+    <header class="header">
+      <div class="header-row">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <h1>图书目录 · 查询架构</h1>
+        <div class="toolbar" data-html2canvas-ignore>
+          <button type="button" class="toolbar-toggle" aria-label="导出架构图" aria-expanded="false" aria-controls="export-actions">⋯</button>
+          <div class="toolbar-actions" id="export-actions" hidden>
+            <button type="button" id="copy-png">Copy PNG</button>
+            <button type="button" id="download-png">PNG</button>
+            <button type="button" id="download-pdf">PDF</button>
+            <span class="status" role="status"></span>
+          </div>
+        </div>
+      </div>
+      <p class="subtitle">从读者输入书名，到目录服务返回匹配的书目。</p>
+    </header>
+
+    <div class="diagram-container" tabindex="0" role="region" aria-label="查询架构图，可横向滚动">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 270" role="img" aria-labelledby="diagram-title diagram-desc" font-family="JetBrains Mono, Menlo, Consolas, monospace">
+        <title id="diagram-title">图书目录的查询路径</title>
+        <desc id="diagram-desc">浏览器通过 HTTPS 访问查询 API。API 在目录服务内部通过 SQL 查询 PostgreSQL。</desc>
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M40 0H0V40" fill="none" stroke="#334155" stroke-width=".6"/>
+          </pattern>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0 0L8 4 0 8Z" fill="#94a3b8"/>
+          </marker>
+        </defs>
+        <rect width="900" height="270" fill="url(#grid)"/>
+
+        <g id="boundaries">
+          <rect x="290" y="32" width="575" height="157" rx="12" fill="rgba(251,191,36,.04)" stroke="#fbbf24" stroke-dasharray="8 4"/>
+          <text x="308" y="56" fill="#fbbf24" font-size="12">目录服务</text>
+        </g>
+        <g id="connections" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowhead)">
+          <path d="M187 112H350"/>
+          <path d="M523 112H658"/>
+        </g>
+        <g fill="#cbd5e1" font-size="12" text-anchor="middle">
+          <text x="236" y="100">HTTPS</text>
+          <text x="590" y="100">SQL</text>
+        </g>
+
+        <!-- 每个节点以本地坐标绘制；移动节点时同步调整相邻连线端点。 -->
+        <g id="nodes" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="600">
+          <g transform="translate(35 80)">
+            <rect width="152" height="64" rx="6" fill="#0f172a"/>
+            <rect width="152" height="64" rx="6" fill="rgba(8,51,68,.4)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="76" y="28">浏览器</text>
+            <text x="76" y="47" fill="#a5b2c4" font-size="11" font-weight="400">图书检索页</text>
+          </g>
+          <g transform="translate(353 80)">
+            <rect width="170" height="64" rx="6" fill="#0f172a"/>
+            <rect width="170" height="64" rx="6" fill="rgba(6,78,59,.4)" stroke="#34d399" stroke-width="1.5"/>
+            <text x="85" y="28">查询 API</text>
+            <text x="85" y="47" fill="#a5b2c4" font-size="11" font-weight="400">GET /books</text>
+          </g>
+          <g transform="translate(661 80)">
+            <rect width="170" height="64" rx="6" fill="#0f172a"/>
+            <rect width="170" height="64" rx="6" fill="rgba(76,29,149,.4)" stroke="#a78bfa" stroke-width="1.5"/>
+            <text x="85" y="28">书目数据库</text>
+            <text x="85" y="47" fill="#a5b2c4" font-size="11" font-weight="400">PostgreSQL</text>
+          </g>
+        </g>
+
+        <!-- 图例跟随最低边界，边界与图例之间至少留 20 个 SVG 单位。 -->
+        <g id="legend" transform="translate(36 224)" fill="#cbd5e1" font-size="12">
+          <text y="10" fill="#f8fafc">图例</text>
+          <rect x="62" width="16" height="11" rx="2" fill="#083344" stroke="#22d3ee"/>
+          <text x="86" y="10">前端</text>
+          <rect x="157" width="16" height="11" rx="2" fill="#064e3b" stroke="#34d399"/>
+          <text x="181" y="10">后端</text>
+          <rect x="252" width="16" height="11" rx="2" fill="#4c1d95" stroke="#a78bfa"/>
+          <text x="276" y="10">数据库</text>
+          <rect x="358" width="20" height="11" rx="2" fill="none" stroke="#fbbf24" stroke-dasharray="4 2"/>
+          <text x="386" y="10">部署边界</text>
+          <path d="M503 5h28" fill="none" stroke="#94a3b8" marker-end="url(#arrowhead)"/>
+          <text x="541" y="10">请求方向</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 替换三张说明卡及页脚中的范围或来源。 -->
+    <div class="cards">
+      <section class="card">
+        <div class="card-header"><span class="card-dot cyan"></span><h2>读者入口</h2></div>
+        <p>读者在检索页输入书名，浏览器通过 HTTPS 发送查询请求。</p>
+      </section>
+      <section class="card">
+        <div class="card-header"><span class="card-dot emerald"></span><h2>查询处理</h2></div>
+        <p>查询 API 接收关键词，读取匹配的书目并返回结果列表。</p>
+      </section>
+      <section class="card">
+        <div class="card-header"><span class="card-dot violet"></span><h2>数据存储</h2></div>
+        <p>书名和作者保存在 PostgreSQL 中，由查询 API 读取。</p>
+      </section>
+    </div>
+    <footer class="footer">图书目录 · 示例系统 · 书目查询</footer>
+  </main>
+
+  <script>
+    const toggle = document.querySelector('.toolbar-toggle');
+    const actions = document.querySelector('.toolbar-actions');
+    const status = document.querySelector('.status');
+
+    function setExpanded(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      actions.hidden = !open;
+      if (!open) status.textContent = '';
+    }
+    toggle.addEventListener('click', () => setExpanded(actions.hidden));
+    document.querySelector('.toolbar').addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
+
+    function captureReport() {
+      if (!window.html2canvas) throw new Error('未加载图片导出组件，请联网刷新后重试。');
+      return window.html2canvas(document.getElementById('report-container'), {
+        scale: 2,
+        backgroundColor: '#020617',
+        windowWidth: 1264,
+        logging: false,
+        onclone(doc) {
+          const report = doc.getElementById('report-container');
+          const diagram = report.querySelector('.diagram-container');
+          const overflow = diagram.scrollWidth - diagram.clientWidth;
+          report.style.maxWidth = 'none';
+          report.style.width = (report.getBoundingClientRect().width + overflow) + 'px';
+          report.style.padding = '32px';
+          diagram.scrollLeft = 0;
+          diagram.style.overflow = 'visible';
+          const svg = diagram.querySelector('svg');
+          const viewBox = svg.viewBox.baseVal;
+          svg.style.width = '100%';
+          const width = svg.getBoundingClientRect().width;
+          svg.style.width = width + 'px';
+          svg.style.height = (width * viewBox.height / viewBox.width) + 'px';
+        }
+      });
+    }
+
+    function pngBlob(canvas) {
+      return new Promise((resolve, reject) => canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('未能生成 PNG 图片。'));
+      }, 'image/png'));
+    }
+
+    async function copyAsImage() {
+      if (!navigator.clipboard?.write || !window.ClipboardItem) {
+        throw new Error('当前浏览器无法复制图片，请使用 PNG 下载。');
+      }
+      const image = captureReport().then(pngBlob);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+    }
+
+    async function downloadPNG() {
+      const canvas = await captureReport();
+      const link = document.createElement('a');
+      link.download = document.title + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function downloadPDF() {
+      if (!window.jspdf?.jsPDF) throw new Error('未加载 PDF 导出组件，请联网刷新后重试。');
+      const canvas = await captureReport();
+      const width = canvas.width / 2;
+      const height = canvas.height / 2;
+      const pdf = new window.jspdf.jsPDF({
+        orientation: width > height ? 'landscape' : 'portrait',
+        unit: 'px', format: [width, height], hotfixes: ['px_scaling'], compress: true
+      });
+      pdf.addImage(canvas, 'PNG', 0, 0, width, height);
+      pdf.save(document.title + '.pdf');
+    }
+
+    function bindExport(id, action, success) {
+      document.getElementById(id).addEventListener('click', async () => {
+        status.textContent = '正在导出…';
+        try {
+          await action();
+          status.textContent = success;
+        } catch (error) {
+          status.textContent = error.name === 'NotAllowedError'
+            ? '浏览器未允许复制，请使用 PNG 下载。' : error.message || '导出失败，请重试。';
+        }
+      });
+    }
+    bindExport('copy-png', copyAsImage, 'PNG 已复制');
+    bindExport('download-png', downloadPNG, 'PNG 已生成');
+    bindExport('download-pdf', downloadPDF, 'PDF 已生成');
+  </script>
+</body>
+</html>

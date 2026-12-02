@@ -130,6 +130,11 @@ export const examples: Record<string, [zhTitle: string, enTitle: string, zhPromp
     "$kane-agent-harness 把独立审阅接入当前项目，沿用团队的贡献指南和已有例外。",
     "$kane-agent-harness Adopt independent review in this project using the existing contributor guide and team exceptions.",
   ],
+  "kane-architecture-diagram": [
+    "系统架构图", "System architecture diagrams",
+    "用 $kane-architecture-diagram 根据这个仓库和部署配置画一张架构图，让新同事能看懂一条订单请求从客户端到数据库会经过哪些服务。",
+    "Use $kane-architecture-diagram to draw an architecture diagram from this repository and its deployment configuration. Show new teammates which services an order request passes through on its way from the client to the database.",
+  ],
   "it-system-skill-distiller": [
     "IT 系统能力提炼", "IT system capability extraction",
     "用 it-system-skill-distiller 从这个业务系统的代码和文档里提炼一份 Agent 能力包。",

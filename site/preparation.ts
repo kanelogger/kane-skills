@@ -103,6 +103,10 @@ export const preparation: Record<string, [zh: string, en: string]> = {
     "提供目标目录和要采用或调整的规则。维护共享模板时指定可写的技能源码目录。项目脚本通过 Bun 在 macOS 或 Linux 上运行。",
     "Provide the project directory and the controls to adopt or adjust. For shared template changes, identify the writable skill source. Project operations use Bun on macOS or Linux.",
   ],
+  "kane-architecture-diagram": [
+    "提供系统描述、可读的仓库或部署资料。若只想看某个子系统或某条调用链，注明它的范围。",
+    "Provide a system description, a readable repository, or deployment files. If you want to focus on one subsystem or trace a particular request, specify its scope.",
+  ],
   "it-system-skill-distiller": [
     "提供系统目录、现有资料和输出位置。动态验证还需要明确测试环境和操作权限。",
     "Provide the system directory, existing material, and an output location. Dynamic verification also needs a test environment and defined permissions.",
