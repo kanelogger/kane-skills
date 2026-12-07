@@ -33,7 +33,7 @@ Skills can be invoked by name. In Codex, type `$skill-name`, for example `$kane-
 | Skill | Use When | Output | Docs |
 | ----- | -------- | ------ | ---- |
 | [`article-analyzer`](skills/reading/article-analyzer/SKILL.md) | Analyze articles, papers, reports, or long-form arguments. | A folder of Markdown analysis files plus `99-summary.md`. | [README](skills/reading/article-analyzer/README.md) |
-| [`kane-explainer`](skills/reading/kane-explainer/SKILL.md) | Invoke explicitly to explain articles, complex topics, or technical changes visually. | An illustration-led HTML explainer, a step-by-step interactive lesson, or a diagram suited to the relationships. | [README](skills/reading/kane-explainer/README.md) |
+| [`kane-explainer`](skills/reading/kane-explainer/SKILL.md) | Invoke to understand a concept (eli5), see how parts relate (show-me), or study an article. | An HTML component with a large illustration and little text, a minimal architecture diagram, or a step-by-step interactive web lesson. | [README](skills/reading/kane-explainer/README.md) |
 
 ### creation — Creation and composition (3)
 

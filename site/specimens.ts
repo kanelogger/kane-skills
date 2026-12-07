@@ -50,7 +50,7 @@ export const categoryLabels: Record<string, readonly [string, string]> = {
 
 export const deliverables: Record<string, readonly [string, string]> = {
   "article-analyzer": ["分析文件与摘要", "Analysis files and summary"],
-  "kane-explainer": ["HTML 图解或互动教程", "HTML explainer or interactive lesson"],
+  "kane-explainer": ["大图少字的 HTML 组件、最简架构图或互动教学网页", "Illustration-led HTML component, minimal architecture diagram, or interactive web lesson"],
   "concept-fable": ["中文寓言与理论映射", "Chinese fable and theory mapping"],
   "douban-dice-review": ["六句影评与掷骰记录", "Six-sentence review and dice record"],
   "subtext-article": ["中文成文与可读转写", "Chinese article and readable transcript"],

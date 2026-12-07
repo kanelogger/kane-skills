@@ -6,8 +6,8 @@ export const examples: Record<string, [zhTitle: string, enTitle: string, zhPromp
   ],
   "kane-explainer": [
     "视觉解读", "Visual explanation",
-    "用 kane-explainer 把这次技术改动做成分步互动教程，让新人跟着走一遍。",
-    "Use kane-explainer to turn this technical change into a step-by-step interactive lesson for newcomers.",
+    "$kane-explainer 选 2，画出刚才讨论的浏览器、缓存和服务器之间的关系。",
+    "$kane-explainer Option 2. Show how the browser, cache, and server in our discussion relate to each other.",
   ],
   "concept-fable": [
     "概念寓言", "Concept fables",
