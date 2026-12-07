@@ -70,6 +70,6 @@ export const deliverables: Record<string, readonly [string, string]> = {
   "it-system-skill-distiller": ["可校验的 Agent 能力包", "Validated agent capability package"],
   "simplify-codebase": ["审计记录或已验证的改动", "Audit or verified changes"],
   "git-commit-push": ["经核验的 Git 提交", "Verified Git commit"],
-  "kane-task-retro": ["带验证方式的复盘卡", "Retrospective card with a follow-up check"],
+  "kane-task-retro": ["复盘卡，有长期洞察时另附项目文档", "Retrospective card and a project note for lasting findings"],
   "kane-task-cleanup": ["删除与保留清单", "Removal and retention report"],
 }
