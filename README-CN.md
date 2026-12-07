@@ -34,7 +34,7 @@ Kane 创建的可复用智能体技能库。
 | 技能 | 使用场景 | 输出 | 文档 |
 | ---- | -------- | ---- | ---- |
 | [`article-analyzer`](skills/reading/article-analyzer/SKILL.md) | 分析文章、论文、报告或长篇论述。 | 一组 Markdown 分析文件及 `99-summary.md`。 | [README](skills/reading/article-analyzer/README.md) |
-| [`kane-explainer`](skills/reading/kane-explainer/SKILL.md) | 显式调用，选择了解概念（eli5）、厘清关系（show-me）或掌握知识。 | 分别生成大图少字的 HTML 组件、最简架构图或基于文章的分步互动教学网页。 | [README](skills/reading/kane-explainer/README.md) |
+| [`kane-explainer`](skills/reading/kane-explainer/SKILL.md) | 显式调用，选择了解概念（eli5）、厘清关系（show-me）、掌握知识或重新解释（rephrase）。 | 分别生成大图少字的 HTML 组件、最简架构图、基于文章的分步互动教学网页，或用短句、统一术语重写的文字解释。 | [README](skills/reading/kane-explainer/README.md) |
 
 ### creation · 创作与成文（3）
 
