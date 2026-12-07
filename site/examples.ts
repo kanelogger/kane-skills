@@ -152,8 +152,8 @@ export const examples: Record<string, [zhTitle: string, enTitle: string, zhPromp
   ],
   "kane-task-retro": [
     "任务复盘", "Task retrospective",
-    "用 kane-task-retro 对照原始目标和交付结果复盘这次任务，找一个下次能验证的改进。",
-    "Use kane-task-retro to compare this task’s delivery with its original goal and identify one improvement we can verify next time.",
+    "用 kane-task-retro 对照原始目标和交付结果复盘这次任务。按影响从大到小列出最多三个低效点，每项附证据。改进实验只给方案，写清下次可以试什么小改动、怎么验证。",
+    "Use kane-task-retro to compare this task’s delivery with its original goal. Rank up to three inefficiencies by impact and cite the evidence for each. Propose a small change for each one and explain how to check whether it helped. Leave the trials for next time.",
   ],
   "kane-task-cleanup": [
     "任务文件清理", "Task file cleanup",

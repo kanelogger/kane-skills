@@ -188,11 +188,11 @@ function specimen(lang: Lang, item: typeof specimens[number], active: boolean) {
       '</p><a href="https://github.com/kanelogger/kane-skills">' + (lang === "zh" ? "项目说明" : "Project README") +
       '</a><small><code>source: https://kanelogger.github.io/kane-skills/</code></small></div>'
   } else {
-    artifact = '<dl class="retro-artifact"><div><dt>' + (lang === "zh" ? "发现" : "Finding") + '</dt><dd>' +
-      (lang === "zh" ? "漏掉英文标题，导致重新构建。" : "A missing English title caused a rebuild.") +
-      '</dd></div><div><dt>' + (lang === "zh" ? "下一步" : "Next action") + '</dt><dd>' + title +
-      '</dd></div><div><dt>' + (lang === "zh" ? "怎么验证" : "Verify") + '</dt><dd>' +
-      (lang === "zh" ? "新增技能一次构建即可双语上线。" : "The next skill ships in both languages in one build.") +
+    artifact = '<dl class="retro-artifact"><div><dt>' + (lang === "zh" ? "证据与影响" : "Evidence and cost") + '</dt><dd>' +
+      (lang === "zh" ? "首次构建漏了英文标题，补齐后多构建了一次。" : "The first build missed the English title. Adding it took one extra build.") +
+      '</dd></div><div><dt>' + (lang === "zh" ? "最小实验" : "Trial") + '</dt><dd>' + title +
+      '</dd></div><div><dt>' + (lang === "zh" ? "验证办法" : "Verification") + '</dt><dd>' +
+      (lang === "zh" ? "待验证。先查记录确认是否做了核对。若已核对，再看两版标题是否均已上线，因漏标题而重建的次数是否从 1 次降至 0 次。" : "Pending. Check the notes to see whether the trial ran. If it did, verify that both titles went live and that rebuilds for missing titles dropped from one to zero.") +
       '</dd></div></dl>'
   }
   return '<div class="sample" data-specimen="' + item.id + '"' + (active ? '' : ' hidden') + '><div class="sample-pair">' +

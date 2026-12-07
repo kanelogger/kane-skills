@@ -30,11 +30,11 @@ export const specimens = [
     inputName: "task-notes.md",
     outputName: "task-retro.md",
     input: [
-      "目标：更新双语目录。\n结果：中英文均上线。\n返工：缺了一条英文标题。",
-      "Goal: update the bilingual catalog.\nResult: both languages shipped.\nRework: an English title was missing.",
+      "目标：新增条目的中英文标题均上线。\n首次构建：缺少英文标题。\n第二次构建：补齐标题，两版均上线。",
+      "Goal: publish the new entry’s title in both languages.\nFirst build: English title missing.\nSecond build: title added, both versions live.",
     ],
-    output: ["提交前核对双语标题", "Check both titles before committing"],
-    captions: ["示意复盘把一处返工变成一个动作，并约定下次怎么验证。", "This illustrative retrospective turns one round of rework into an action and a check."],
+    output: ["下次新增条目，在首次构建前核对两个标题，记下结果。", "For the next entry, check both titles before the first build and record the result."],
+    captions: ["这份示例记录只显示一处返工，因此复盘只提一个实验。", "The sample notes show one source of rework, so the retrospective proposes one experiment."],
   },
 ] as const
 
