@@ -58,7 +58,8 @@ async function run() {
   if (cmd === "catalog") {
     allow("id", "check")
     if (first) throw new Error(usage)
-    const catalog = values.check ? (await validateTemplates(assets)).components : await loadCatalog(assets)
+    const warnings: string[] = []
+    const catalog = values.check ? (await validateTemplates(assets, warnings)).components : await loadCatalog(assets, warnings)
     if (ids?.some(id => !catalog.some(c => c.id === id))) throw new Error("Unknown component ID")
     const components = []
     for (const component of catalog.filter(row => !ids?.length || ids.includes(row.id))) {
@@ -66,7 +67,7 @@ async function run() {
       for (const part of component.parts) parts.push({ ...part, sha256: digest(await readBody(assets, part)) })
       components.push({ ...component, parts })
     }
-    return { status: "ok", checked: !!values.check, components }
+    return { status: "ok", checked: !!values.check, components, ...(warnings.length ? { warnings } : {}) }
   }
   if (cmd === "templates") {
     allow("edits", "diff")

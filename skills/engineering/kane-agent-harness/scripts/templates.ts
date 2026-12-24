@@ -9,8 +9,8 @@ import { routeBody } from "./routing"
 
 export const digest = (body: string | null) => body === null ? null : createHash("sha256").update(body).digest("hex")
 
-export async function validateTemplates(assets: string) {
-  const components = await loadCatalog(assets)
+export async function validateTemplates(assets: string, warnings?: string[]) {
+  const components = await loadCatalog(assets, warnings)
   const bodies = new Map<string, string>()
   for (const component of components) {
     for (const part of component.parts) bodies.set(part.source, await readBody(assets, part))

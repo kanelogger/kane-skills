@@ -12,19 +12,6 @@
     ]
   },
   {
-    "id": "requirements",
-    "title": "需求与规格",
-    "default": true,
-    "parts": [
-      {
-        "id": "requirements",
-        "path": "specs/requirements.md",
-        "source": "bodies/specs/requirements.md.tmpl",
-        "preferReference": true
-      }
-    ]
-  },
-  {
     "id": "workflow",
     "title": "任务工作流程",
     "default": true,

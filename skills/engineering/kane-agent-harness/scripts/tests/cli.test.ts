@@ -40,49 +40,70 @@ async function agentLinks() {
   return links
 }
 
-test("default initialization links the project requirements from AGENTS.md", async () => {
+test("catalog reports ignored component and part fields without rejecting custom catalogs", async () => {
+  const path = join(skill, "assets/catalog.json")
+  const rows = JSON.parse(await readFile(path, "utf8"))
+  rows[0].extra = true
+  rows[0].parts[0].custom = "local"
+  await writeFile(path, JSON.stringify(rows))
+  for (const args of [["catalog"], ["catalog", "--check"]]) {
+    const result = await cli(args)
+    expect(result.status).toBe("ok")
+    expect(result.warnings).toEqual([expect.stringContaining("extra"), expect.stringContaining("custom")])
+    expect(result.components[0].parts[0]).not.toHaveProperty("custom")
+  }
+})
+
+test("default initialization links the team workflow from AGENTS.md", async () => {
   await cli(["apply", "init", project])
-  const path = "specs/requirements.md"
+  const path = "docs/workflow.md"
   const target = join(project, path)
   const template = await readFile(target, "utf8")
-  for (const field of ["目标与范围", "输入与输出", "约束与边界", "验收条件"]) expect(template).toContain(field)
   expect(await agentLinks()).toContain(path)
-  const filled = template + "\n## 取消预约\n\n距开始恰好两小时的预约允许取消。\n"
+  const filled = template + "\n## 发布检查\n\n发布前运行冒烟测试。\n"
   await writeFile(target, filled)
   expect((await cli(["apply", "init", project])).changes).toEqual([])
   expect(await readFile(target, "utf8")).toBe(filled)
   await cli(["verify", project])
 })
 
-test("adoption links a team's existing PRD and leaves its bytes intact through withdrawal", async () => {
-  const path = "product/退款 PRD.md"
+test("adoption requests a decision before changing an existing team file", async () => {
+  const path = join(project, "docs/independent-review.md")
+  await mkdir(join(project, "docs"))
+  const body = "# 团队审阅规则\n"
+  await writeFile(path, body)
+  const result = await cli(["apply", "adopt", project, "--id", "independent-review"], 1)
+  expect(result.status).toBe("needs_decision")
+  expect(result.issues).toContainEqual(expect.objectContaining({ key: "independent-review/independent-review" }))
+  expect(await readFile(path, "utf8")).toBe(body)
+  expect(await readdir(project)).toEqual(["docs"])
+})
+
+test("adoption links a team's review guide and leaves its bytes intact through withdrawal", async () => {
+  const path = "team/审阅指南.md"
   const target = join(project, path)
-  const original = Buffer.from("# 退款需求\r\n\r\n顾客可在结算前撤单。验收时确认款项原路退回。")
-  await mkdir(join(project, "product"))
+  const original = Buffer.from("# 团队审阅\r\n\r\n审阅者须独立复核。")
+  await mkdir(join(project, "team"))
   await writeFile(target, original)
-  const id = ["--id", "requirements"]
-  const before = await cli(["apply", "adopt", project], 1)
-  expect(before.status).toBe("needs_decision")
-  expect(before.issues).toContainEqual(expect.objectContaining({ key: "requirements/requirements" }))
-  expect((await cli(["plan", "init", project], 1)).status).toBe("needs_decision")
-  expect(await readdir(project)).toEqual(["product"])
+  const id = ["--id", "independent-review"]
+  expect((await cli(["plan", "init", project])).status).toBe("ok")
+  expect(await readdir(project)).toEqual(["team"])
   const [part] = (await cli(["catalog", ...id])).components[0].parts
   const { sha256 } = await cli(["fingerprint", project, path])
   const decisions = join(root, "decisions.json")
   await writeFile(decisions, JSON.stringify([{
-    key: "requirements/requirements", path, mode: "reference", reason: "团队在此维护需求与验收条件",
+    key: "independent-review/independent-review", path, mode: "reference", reason: "团队在此维护审阅规则",
     expected: sha256, base: null, incoming: part.sha256,
   }]))
   await cli(["apply", "adopt", project, "--decisions", decisions])
   expect(await agentLinks()).toContain(path)
   expect(await readFile(target)).toEqual(original)
-  expect(await Bun.file(join(project, "specs/requirements.md")).exists()).toBe(false)
   expect((await cli(["apply", "adopt", project])).changes).toEqual([])
   await cli(["verify", project])
   await cli(["apply", "remove", project, ...id])
   expect(await agentLinks()).not.toContain(path)
   expect(await readFile(target)).toEqual(original)
-  expect((await cli(["verify", project])).disabled).toContain("requirements")
+  expect((await cli(["verify", project])).disabled).toContain("independent-review")
 })
 
 test("an author can preview, add, revise and retire a control without changing an adopted project", async () => {
@@ -111,10 +132,12 @@ test("an author can preview, add, revise and retire a control without changing a
   expect(await readFile(join(skill,"assets",source),"utf8")).toBe(revised)
   const retire = await edits([{path:"catalog.json",beforeSha256:digest(added),after:index},{path:source,beforeSha256:digest(revised),after:null}])
   await cli(["templates","apply",skill,"--edits",retire])
-  expect((await cli(["status",project])).orphans).toEqual(["approval"])
+  await cli(["apply", "upgrade", project])
+  expect((await cli(["verify", project])).orphans).toEqual(["approval"])
   expect(await readFile(doc,"utf8")).toContain(revised)
   await cli(["apply","remove",project,"--id","approval"])
   expect(await Bun.file(doc).exists()).toBe(false)
+  expect((await cli(["verify", project])).orphans).toEqual([])
 }, 20000)
 
 test("project removal surfaces inbound links before any write; previously broken team links do not block", async () => {

@@ -50,28 +50,28 @@ test("preflight refuses stale contents, case aliases, duplicate paths and shadow
 })
 
 test("exact reads recognize the surviving spelling after a file or parent directory changes case", async () => {
-  await project.commit([change("Docs/PRD.md", null, "requirements")])
-  expect(await project.readExact("Docs/PRD.md")).toBe("requirements")
+  await project.commit([change("Docs/GUIDE.md", null, "guide")])
+  expect(await project.readExact("Docs/GUIDE.md")).toBe("guide")
   expect(await project.readExact("Docs/missing.md")).toBeNull()
-  await rename(file("Docs/PRD.md"), file("Docs/prd.md"))
+  await rename(file("Docs/GUIDE.md"), file("Docs/guide.md"))
   await rename(file("Docs"), file("docs"))
-  for (const path of ["docs/PRD.md", "Docs/prd.md", "Docs/PRD.md"]) {
+  for (const path of ["docs/GUIDE.md", "Docs/guide.md", "Docs/GUIDE.md"]) {
     expect(await project.readExact(path)).toBeNull()
     await expect(project.read(path)).rejects.toThrow("大小写冲突")
     await expect(project.commit([change(path, null, "replacement")])).rejects.toThrow("大小写冲突")
   }
-  expect(await project.readExact("docs/prd.md")).toBe("requirements")
-  expect(await readdir(file("docs"))).toEqual(["prd.md"])
+  expect(await project.readExact("docs/guide.md")).toBe("guide")
+  expect(await readdir(file("docs"))).toEqual(["guide.md"])
 })
 
 test("exact reads reject coexisting case aliases on case-sensitive filesystems", async () => {
-  await writeFile(file("PRD.md"), "upper")
-  try { await writeFile(file("prd.md"), "lower", { flag: "wx" }) }
+  await writeFile(file("GUIDE.md"), "upper")
+  try { await writeFile(file("guide.md"), "lower", { flag: "wx" }) }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return
     throw error
   }
-  for (const path of ["PRD.md", "prd.md", "Prd.md"]) await expect(project.readExact(path)).rejects.toThrow("大小写冲突")
+  for (const path of ["GUIDE.md", "guide.md", "Guide.md"]) await expect(project.readExact(path)).rejects.toThrow("大小写冲突")
 })
 
 test("incoming references can read a larger Markdown source without raising managed write limits", async () => {

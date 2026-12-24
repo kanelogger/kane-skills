@@ -527,7 +527,8 @@ export async function operate(project: Reader, assets: string, action: Action, o
       if (!d) {
         if (!update && !routeChange && !affected) {
           if (actual !== entry.installed) {
-            issuesFor(key, entry.path, "包内正本同版，项目正文相对上次采用结果已有修改。选择 keep 记录当前正文，或用 merge 提交已核对的正文", stamp)
+            const reason = material ? "包内正本同版" : "部件已退役，当前包中没有对应正本"
+            issuesFor(key, entry.path, reason + "，项目正文相对上次采用结果已有修改。选择 keep 记录当前正文，或用 merge 提交已核对的正文", stamp)
           }
           continue
         }
@@ -559,10 +560,6 @@ export async function operate(project: Reader, assets: string, action: Action, o
     const file = await draft.file(path)
     const stamp = snapshots(file, undefined, material)
     const d = check(key, path, stamp, ["append", "reference"])
-    if (!decisions.has(key) && action !== "init" && material.part.preferReference) {
-      issuesFor(key, path, "先查阅项目实际使用的文档。已有来源时用 reference 指向原文；查明尚无来源时用 append 创建模板。", stamp)
-      continue
-    }
     if (file.before !== null && !d) {
       issuesFor(key, path, "目标已存在，请审阅后引用已有等价规则，或显式追加适配后的片段", stamp)
       continue

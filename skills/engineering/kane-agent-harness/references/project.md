@@ -13,13 +13,9 @@
 | `H plan upgrade PROJECT` | 检查已启用部件是否有更新；可用 --id 限定 |
 | `H plan add PROJECT --id tasks`、`H plan remove PROJECT --id tasks` | 启用或停用一个部件，可重复传 --id |
 | `H apply ACTION PROJECT ...` | 使用与 plan 相同的参数重新核对并写入 |
-| `H verify PROJECT` | 核对安装正文、实际导航、受管链接、规格入口中的本地链接与未确认改动 |
+| `H verify PROJECT` | 核对安装正文、实际导航、受管链接与未确认改动 |
 
 ## 如何判断已有内容
-
-**需求与规格**的片段 key 为 `requirements/requirements`。已有项目先沿根 AGENTS、README 和产品文档导航查找当前生效的需求。阅读正文核对适用范围和验收依据；区分已归档版本、架构现状和任务执行记录。若有多份并行生效的功能规格，优先引用团队维护的索引。无本地索引而确需一个入口时，用适配的短正文链接各权威来源。
-
-找到现行 PRD 后，决策选 `reference`，`path` 填其项目相对路径，`expected` 用该文件的 fingerprint，`incoming` 取 catalog 中 requirements 片段的摘要，首次采用时 `base` 为 null。已有来源即使尚有待明确的条款，也保留实际文档，记录缺口。查明尚无来源才选 `append`，沿用默认模板。首次接入已有项目时若缺少这项选择，预检以 `needs_decision` 提示执行 Agent 补上依据。空目录（可含 Git 元数据）用 `init` 直接生成模板。采用后核对 AGENTS 的链接目的地；引用原文时对照内容摘要，确认没有额外创建规格副本。
 
 以独立审阅为例，阅读目标项目的贡献指南、角色约定及团队例外，并与包内对应正文逐项比较。看到“所有改动需要 review”时，继续核对谁评审、是否使用全新上下文、如何传共同证据、修复后谁复核。完整覆盖可选择 reference。已有部分内容时，以 append 把缺失的标准段落合并到实际文件；提供 body 时把本地链接写成相对最终路径。全新独立文件一般直接采用正本。多个部件可选择同一份 Markdown 文档，团队原文始终在托管边界之外。
 
@@ -50,36 +46,44 @@
 - 重复接入已采用项时，先核对 status，再不带已消费的首次决策文件运行 plan。初次计划中绑定的是改动前摘要。更新正本使用 upgrade。
 - Markdown 链接指向已删除的文档或锚点时，计划列出引用来源，实际写入前更新它的归属文档或保留稳定目标。脚本检查托管文档及项目普通 Markdown 文件对改动目标的反向引用，跳过隐藏目录、依赖和构建产物。受管文本上限 4 MiB；单份反向引用来源可达 32 MiB。不可读或超限的普通 Markdown 列在 unverifiedReferences，交付时说明，按实际需要独立复核。外部 Issue、Wiki 与动态生成链接按项目实际使用情况另行核对。
 
-## 已采用规格换源
+## 更换已有引用
 
-项目已采用默认规格模板、现在改用团队现行 PRD，或原先引用的 PRD 改了路径时，使用一条 `reference` 决策。先读新 PRD 的正文与验收条件，再运行 `H status PROJECT --id requirements --detail` 核对旧位置与基线。旧文件已移走时，对照版本历史或已采用记录核实来历。用 `H fingerprint PROJECT 'product/现行 PRD.md'` 取新文件的全文摘要。
+项目将独立审阅规则从默认文档迁到团队指南时，核对新文件是否覆盖原有条款和本地例外。运行 `H status PROJECT --id independent-review --detail` 取得原路径、采用基线和正本摘要。用 `H fingerprint PROJECT PATH` 分别读取新旧文件摘要。旧文件已移走时，核实原位置后将 `fromExpected` 填为 JSON null。
 
 ```json
 [
   {
-    "key": "requirements/requirements",
+    "key": "independent-review/independent-review",
     "mode": "reference",
-    "from": "specs/requirements.md",
-    "fromExpected": "<status 中旧位置的 expected，旧文件已移走时填 JSON null>",
-    "fromBaseline": "<status 中上次实际采用的 fromBaseline>",
-    "path": "product/现行 PRD.md",
-    "expected": "<新文件的 fingerprint>",
-    "base": "<status 中的 base>",
-    "incoming": "<status 中的 incoming>",
-    "reason": "产品团队改在此处维护退款行为，已核对重复请求与验收条件。"
+    "reason": "团队指南已覆盖独立审阅规则及本地复核要求。",
+    "from": "docs/independent-review.md",
+    "fromExpected": "<旧文件当前全文摘要>",
+    "fromBaseline": "<status 的 fromBaseline>",
+    "path": "CONTRIBUTING.md",
+    "expected": "<新文件当前全文摘要>",
+    "base": "<status 的 base>",
+    "incoming": "<status 的 incoming>"
   }
 ]
 ```
 
-将示例中的占位值换成实际摘要。运行 `H plan upgrade PROJECT --id requirements --decisions FILE --diff`，检查根导航、工作流等受管正文里的目的地，以及旧文件中保留的内容。确认后用相同参数执行 `H apply upgrade`，再运行 `H verify PROJECT`。接入流程也可以使用同一份决策执行 `plan adopt` 和 `apply adopt`。重复已完成的同一决策会得到空变更。
+替换占位值后运行 `H plan upgrade PROJECT --id independent-review --decisions FILE --diff`。检查根导航、受管链接和指向旧文件或锚点的反向链接。旧版仍在时，定制片段中的历史引用可用 `keep` 保留，需要区分新旧链接时用 `merge` 提交完整片段。先修复失效引用，再重新预览。
 
-旧 PRD 仍然存在时，根导航和未定制的标准流程会跟随新 PRD。若定制片段也链接旧路径，先读两份规格和该片段的上下文。比如团队记录“按旧版验收复查”，两份规格恰好都叫“验收”的标题也可能有不同含义。根据计划返回的片段 key 和摘要，在同一份决策文件中附上 `keep` 保留该片段全文，或用 `merge` 提供最终片段，把现行入口改到新版，同时保留留档链接。在 reason 中写下依据。团队自行维护的文档由其维护者调整。旧文件真正移走或锚点消失时，仍须解决失效引用。
+换源保留团队原文和受管边界外的内容。旧模板中未改动的标准片段会撤去，定制或改写的片段保留为项目正文。工具创建的文件清空后才会删除。
+
+确认差异后以相同参数执行 `H apply upgrade PROJECT --id independent-review --decisions FILE`，再运行 `H verify PROJECT`。现场未变化时重复同一计划应为零变更。接入时也可将上述命令中的 `upgrade` 换为 `adopt`。
 
 文件或目录仅调整大小写时，`from` 仍采用上次记录的拼写，`path` 填目录中实际的新拼写。旧拼写消失后 `fromExpected` 为 null，`expected` 取新文件的完整摘要。写入时会再次核对新位置和原文。
 
-换源保留团队 PRD 的原文。旧模板中未改动的受管说明会撤去，已填写或适配的段落保留为项目正文，受管边界外的原文也会保留。工具创建的旧模板清空后才会随本次变更移除。原先采用的团队 PRD 若仍在原处，其正文继续保留。若团队页面仍引用消失的旧文件或锚点，或重定向后的受管链接在新 PRD 找不到对应锚点，预检会列出来源。核实引用含义，修复对应链接或恢复仍需保留的目标后，再次计划并应用。
+## 处理退役部件
 
-`plan`、`apply` 和 `verify` 也会读取已登记规格的完整 Markdown，从该文件的实际目录解析正文直接引用的本地路径与 Markdown 锚点，包括引用式链接以及在模板块外填写的条款。例如规格索引从 `product/` 移到 `design/`，条款文件仍在原目录时，索引中的相对链接也需要调整。其他部件继续核对受管正文中的链接。外部服务、动态生成的页面及更深层级的条款索引，由执行 Agent 沿本次任务涉及的路径复核。
+`H status PROJECT` 的 `orphans` 列出项目仍在使用、当前目录已不再分发的部件。升级会保留这些记录，导航可能以 ID 显示。
+
+退役部件的受管正文有未确认的本地修改时，全量升级返回 `needs_decision`，本次不写入任何变更。核对后用 `keep` 接受当前正文，或用 `merge` 提交调整后的正文。决策中的 `incoming` 为 null。也可用 `H plan upgrade PROJECT --id ID --diff` 只升级其他部件，未确认的修改仍会在全项目核验时报告。
+
+仅在项目决定停用时，用实际 ID 运行 `H plan remove PROJECT --id ID --diff`。
+
+核对受管范围和反向链接。引用的团队原文和受管边界外的内容保留，未改动的标准片段撤去。适配或改写过的片段需要决策，保留正文时选 `detach`。工具创建且已清空的文件会删除。以相同参数运行 `H apply remove PROJECT --id ID`，如有决策文件，在预览和写入时都传入 `--decisions FILE`。最后运行 `H verify PROJECT` 并回读保留的内容。
 
 ## 中断与恢复
 

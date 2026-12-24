@@ -1,6 +1,6 @@
 import { pathParts, Project } from "./io"
 
-export type Part = { id: string; path: string; source: string; preferReference?: boolean }
+export type Part = { id: string; path: string; source: string }
 export type Component = { id: string; title: string; default: boolean; parts: Part[] }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -69,30 +69,34 @@ function checkLayout(components: Component[]) {
   }
 }
 
-export async function loadCatalog(assets: string): Promise<Component[]> {
+export async function loadCatalog(assets: string, warnings?: string[]): Promise<Component[]> {
   const rows: unknown = JSON.parse(await assetText(assets, "catalog.json"))
   if (!Array.isArray(rows) || !rows.length) throw new Error("部件目录应为非空数组")
   const components = new Set<string>()
   const parts = new Set<string>()
+  function warnUnknown(item: Record<string, unknown>, fields: string[]) {
+    if (!warnings) return
+    for (const key of Object.keys(item)) {
+      if (!fields.includes(key)) warnings.push(`目录条目 ${item.id} 的未知字段 ${key} 已忽略`)
+    }
+  }
   const catalog = rows.map((row: unknown) => {
     if (!record(row) || typeof row.title !== "string" || !row.title.trim() || /[\r\n\x00-\x1f\x7f]/.test(row.title) ||
         typeof row.default !== "boolean" || !Array.isArray(row.parts) || !row.parts.length) {
       throw new Error("部件目录包含无效条目")
     }
+    warnUnknown(row, ["id", "title", "default", "parts"])
     return {
       id: identifier(row.id, components),
       title: row.title,
       default: row.default,
       parts: row.parts.map((part: unknown) => {
         if (!record(part) || !validTargetPath(part.path)) throw new Error("无效的目标文件条目：" + row.id)
-        if (part.preferReference !== undefined && typeof part.preferReference !== "boolean") {
-          throw new Error("preferReference 须为布尔值：" + part.id)
-        }
+        warnUnknown(part, ["id", "path", "source"])
         return {
           id: identifier(part.id, parts),
           path: part.path,
           source: sourcePath(part.source),
-          ...(part.preferReference === true ? { preferReference: true } : {}),
         }
       }),
     }

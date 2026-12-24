@@ -96,13 +96,7 @@ export async function audit(project: Project, assets: string, changes: Change[] 
   const next = view(project, changes)
   const report = await inspectAdoption(next, assets)
   const sources = managed(report)
-  const spec = report.parts.find(p => p.key === "requirements/requirements" && p.current !== null)
-  const paths = new Set(sources.keys())
-  if (spec) {
-    paths.add(spec.path)
-    sources.delete(spec.path)
-  }
-  const links = await checkLinks(next.read, [...paths], { sources, exists: next.exists })
+  const links = await checkLinks(next.read, [...sources.keys()], { sources, exists: next.exists })
   const errors = [...report.issues.map(i => i.key + " " + i.reason), ...links]
   if (report.navigation.status !== "current" && (report.parts.length || report.navigation.status !== "absent")) errors.push("AGENTS.md navigation: " + report.navigation.status)
   if (report.navigation.status === "current" && !visibleNavigation(await next.read("AGENTS.md") ?? "", report)) {

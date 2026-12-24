@@ -76,42 +76,35 @@ test("the default collaboration entry is usable and independent review can be wi
   for (const sample of ["全新", "背景文件", "不同模型", "工具输出", "证据"]) expect(review).toContain(sample)
 
   const workflow = "docs/workflow.md"
-  for (const target of ["specs/requirements.md", "docs/independent-review.md"]) {
-    expect(targets("AGENTS.md")).toContain(target)
-    expect(targets(workflow)).toContain(target)
-  }
+  for (const source of ["AGENTS.md", workflow]) expect(targets(source)).toContain("docs/independent-review.md")
   await apply("remove", ["independent-review"])
   expect(files.has("docs/independent-review.md")).toBe(false)
   expect(targets(workflow)).not.toContain("docs/independent-review.md")
-  expect(targets(workflow)).toContain("specs/requirements.md")
   for (const [path, body] of files) if (path.endsWith(".md")) expect(body).not.toContain("独立审阅")
   expect(await checkLinks(read, [...files.keys()])).toEqual([])
 })
 
-test("workflow installed alone gains and drops the route to a team's adopted PRD", async () => {
-  const path = "product/退款 PRD.md"
-  const body = "# 退款\n\n客户在结算前取消时，款项必须原路退回。\n"
+test("workflow installed alone gains and drops the route to a team's review guide", async () => {
+  const path = "team/审阅指南.md"
+  const body = "# 审阅\n\n发布变更由独立成员复核。\n"
   const workflow = "docs/workflow.md"
   const { files, read, apply, targets } = projectDocs({ [path]: body })
   await apply("adopt", ["workflow"])
   expect(targets("AGENTS.md")).toContain(workflow)
-  expect(targets(workflow)).not.toContain("specs/requirements.md")
   expect(targets(workflow)).not.toContain("docs/independent-review.md")
 
-  const pending = await operate({ read }, assets, "add", { ids: ["requirements"] })
-  expect(pending.issues).toHaveLength(1)
+  const incoming = createHash("sha256").update(await Bun.file(join(assets, "bodies/docs/independent-review.md.tmpl")).text()).digest("hex")
   const expected = createHash("sha256").update(body).digest("hex")
-  await apply("add", ["requirements"], [{
-    ...pending.issues[0]!, path, mode: "reference", expected, reason: "团队维护的退款规格",
+  await apply("add", ["independent-review"], [{
+    key: "independent-review/independent-review", base: null, incoming, path, mode: "reference", expected, reason: "团队维护的审阅规则",
   }])
   for (const source of ["AGENTS.md", workflow]) {
     expect(targets(source)).toContain(path)
-    expect(targets(source)).not.toContain("specs/requirements.md")
   }
-  expect(files.has("specs/requirements.md")).toBe(false)
+  expect(files.has("docs/independent-review.md")).toBe(false)
   expect(await checkLinks(read, [...files.keys()])).toEqual([])
 
-  await apply("remove", ["requirements"])
+  await apply("remove", ["independent-review"])
   expect(files.get(path)).toBe(body)
   for (const source of ["AGENTS.md", workflow]) expect(targets(source)).not.toContain(path)
   expect(await checkLinks(read, [...files.keys()])).toEqual([])
