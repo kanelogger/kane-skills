@@ -4,8 +4,8 @@ export const preparation: Record<string, [zh: string, en: string]> = {
     "Provide the full text or a readable link. Say whether you need an argument map, a fact audit, or implications for action.",
   ],
   "kane-explainer": [
-    "给一个主题、一份资料，或沿用刚才的讨论。也可直接选 1 了解概念（eli5）、2 厘清关系（show-me）或 3 掌握知识。选 3 时使用想学的文章。",
-    "Give a topic, share source material, or use the current discussion. You can also choose 1 to understand a concept (eli5), 2 to clarify relationships (show-me), or 3 to master the material using the article you want to study.",
+    "可直接选 1 了解概念（eli5）、2 厘清关系（show-me）、3 学习指定文章、4 重新解释上一段回答（rephrase）或 5 视频讲解（video）。视频优先讲指定主题，其次是当前话题，都没有时讲当前代码库的架构。",
+    "Choose 1 for a concept (eli5), 2 for relationships (show-me), 3 to study an article you provide, 4 to rephrase the last answer (rephrase), or 5 for a narrated video (video). The video covers your chosen topic, then falls back to the current discussion or, if neither is available, the current repository’s architecture.",
   ],
   "concept-fable": [
     "指定想解释的概念及其领域。有理论出处或争议时，一并给出可核对的资料。",
