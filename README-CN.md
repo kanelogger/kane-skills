@@ -59,7 +59,7 @@ Kane 创建的可复用智能体技能库。
 | ---- | -------- | ---- | ---- |
 | [`kane-article-illustrator`](skills/assets/kane-article-illustrator/SKILL.md) | 集中补齐交付形式、受众、风格、尺寸和数量等关键要求，再根据答案完善配图。 | 配图方案、统一风格的提示词或已验收图片，可选生成带图 Markdown 副本；默认保留原稿。 | [README](skills/assets/kane-article-illustrator/README.md) |
 | [`kane-cover-image`](skills/assets/kane-cover-image/SKILL.md) | 从文章、摘要、标题或主题提炼主要传播主题，集中补齐关键要求后绘制封面。 | 封面设计简报、完整独立提示词，或附完整提示词的已验收图片。 | [README](skills/assets/kane-cover-image/README.md) |
-| [`kane-infographic`](skills/assets/kane-infographic/SKILL.md) | 将文章、笔记、结构化数据或主题材料组织成独立信息图，集中补齐影响结果的缺失要求。 | 含文案与布局的信息图方案、完整独立提示词、已验收图片，或提示词与图片两者。 | [README](skills/assets/kane-infographic/README.md) |
+| [`kane-infographic`](skills/assets/kane-infographic/SKILL.md) | 将文章、笔记、结构化数据或主题材料组织成独立信息图。知识地图布局与学术手绘白板风格可单独选用或组合。 | 含文案与布局的信息图方案、完整独立提示词、已验收图片，或提示词与图片两者。 | [README](skills/assets/kane-infographic/README.md) |
 | [`kane-xhs-images`](skills/assets/kane-xhs-images/SKILL.md) | 将文章、笔记或主题材料转为图形主导的小红书分享图，集中补齐影响结果的缺失要求。 | 含逐页文案、图形关系和构图的单图或系列方案、完整独立提示词、已验收图片，或提示词与图片两者。 | [README](skills/assets/kane-xhs-images/README.md) |
 | [`kane-bilibili-transcript`](skills/assets/kane-bilibili-transcript/SKILL.md) | 按视频链接或 ID 获取 B 站已有字幕，选择分 P、语言和字幕类型。 | 包含元数据、原始字幕 JSON 和 Markdown/SRT/VTT/纯文本/JSON 导出的新目录。 | [README](skills/assets/kane-bilibili-transcript/README.md) |
 | [`kane-youtube-transcript`](skills/assets/kane-youtube-transcript/SKILL.md) | 按视频链接或 ID 获取 YouTube 已有字幕，选择语言与人工/自动类型。 | 包含元数据、原始 JSON3 和 Markdown/SRT/VTT/纯文本/JSON 导出的新目录。 | [README](skills/assets/kane-youtube-transcript/README.md) |
