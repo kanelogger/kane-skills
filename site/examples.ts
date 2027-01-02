@@ -130,6 +130,11 @@ export const examples: Record<string, [zhTitle: string, enTitle: string, zhPromp
     "$kane-agent-harness 把独立审阅接入当前项目，沿用团队的贡献指南和已有例外。",
     "$kane-agent-harness Adopt independent review in this project using the existing contributor guide and team exceptions.",
   ],
+  "kane-agent-context-audit": [
+    "Agent 上下文审计", "Agent context audit",
+    "$kane-agent-context-audit 只读审计当前仓库的 AGENTS.md 和技能。找出已有检查覆盖的规则，列出值得盲测的段落。",
+    "$kane-agent-context-audit Review AGENTS.md and the skills in this repository without editing files. Identify rules covered by automated checks and passages worth testing.",
+  ],
   "kane-architecture-diagram": [
     "系统架构图", "System architecture diagrams",
     "用 $kane-architecture-diagram 根据这个仓库和部署配置画一张架构图，让新同事能看懂一条订单请求从客户端到数据库会经过哪些服务。",

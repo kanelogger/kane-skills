@@ -103,6 +103,10 @@ export const preparation: Record<string, [zh: string, en: string]> = {
     "提供目标目录和要采用或调整的规则。维护共享模板时指定可写的技能源码目录。项目脚本通过 Bun 在 macOS 或 Linux 上运行。",
     "Provide the project directory and the controls to adopt or adjust. For shared template changes, identify the writable skill source. Project operations use Bun on macOS or Linux.",
   ],
+  "kane-agent-context-audit": [
+    "提供可读的项目目录。清单脚本需要 Bun，Git 仓库还需要 Git。盲测另需真实任务、隔离环境、运行日志和独立裁判。",
+    "Provide a readable project directory and Bun, plus Git for Git repositories. Blinded evaluations also need representative tasks, isolated runs, logs and an independent judge.",
+  ],
   "kane-architecture-diagram": [
     "提供系统描述、可读的仓库或部署资料。若只想看某个子系统或某条调用链，注明它的范围。",
     "Provide a system description, a readable repository, or deployment files. If you want to focus on one subsystem or trace a particular request, specify its scope.",

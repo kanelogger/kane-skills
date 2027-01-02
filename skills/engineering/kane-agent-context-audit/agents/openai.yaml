@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 上下文审计"
+  short_description: "盘点 Agent 指令与技能，按需盲测并判断哪些内容值得保留"
+  default_prompt: "用 $kane-agent-context-audit 只读审计当前项目，列出值得保留、迁移和进一步验证的指令。"

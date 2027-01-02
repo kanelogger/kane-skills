@@ -205,16 +205,7 @@ article-analyzer-<short-slug>/
   99-summary.md
 ```
 
-普通论文默认且未触发跳过条件时至少创建五个文件：
-
-```text
-article-analyzer-<short-slug>/
-  01-paper_scan.md
-  02-deep_analysis.md
-  03-thought_refine.md
-  04-cognitive_upgrade.md
-  99-summary.md
-```
+普通论文默认且未触发跳过条件时至少创建五个文件。
 
 只做事实/观点核验的输入至少创建两个文件：
 

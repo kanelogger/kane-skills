@@ -67,6 +67,7 @@ export const deliverables: Record<string, readonly [string, string]> = {
   "kane-post-to-weibo": ["预览或待确认的编辑页", "Preview or editor for confirmation"],
   "requirement-explorer": ["带流程图的需求文档", "Requirements document with flowcharts"],
   "github-reuse-scout": ["开源复用决策与迁移台账", "Reuse decision and migration log"],
+  "kane-agent-context-audit": ["指令审计报告与可选的盲测评分卡", "Instruction audit and optional evaluation scorecard"],
   "kane-project-wiki": ["项目总览、架构与模块文档、目录索引", "Project overview, architecture and module pages, and a file index"],
   "it-system-skill-distiller": ["可校验的 Agent 能力包", "Validated agent capability package"],
   "simplify-codebase": ["审计记录或已验证的改动", "Audit or verified changes"],

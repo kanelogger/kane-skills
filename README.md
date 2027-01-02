@@ -1,7 +1,7 @@
 # ![Kane Skills](assets/brand/kane-skills-armory-logo.svg)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/Skills-33-green.svg)](skills/)
+[![Skills](https://img.shields.io/badge/Skills-34-green.svg)](skills/)
 
 > Languages: [English README](README.md) | [中文 README](README-CN.md)
 
@@ -22,7 +22,7 @@ This repository is a public, self-contained skill library. Each package is inspe
 
 ## Skills
 
-The 33 skills are organized into 7 categories under `skills/<category>/<skill-name>/`. Each skill belongs to exactly one category based on the user's immediate primary task, not the input source. To use a skill separately, copy or install its package directory containing `SKILL.md`.
+The 34 skills are organized into 7 categories under `skills/<category>/<skill-name>/`. Each skill belongs to exactly one category based on the user's immediate primary task, not the input source. To use a skill separately, copy or install its package directory containing `SKILL.md`.
 
 Skills can be invoked by name. In Codex, type `$skill-name`, for example `$kane-translate`. Automatic selection depends on each skill's invocation policy and the runtime.
 
@@ -82,11 +82,12 @@ Skills can be invoked by name. In Codex, type `$skill-name`, for example `$kane-
 | [`github-reuse-scout`](skills/planning/github-reuse-scout/SKILL.md) | Search GitHub for reusable open-source projects before building and decide whether to fork, reference, or build without reuse. | `.reuse/reuse-plan.md` reuse decision and migration ledger. | [README](skills/planning/github-reuse-scout/README.md) |
 | [`kane-task-planner`](skills/planning/kane-task-planner/SKILL.md) | Invoke only when the user explicitly names the skill to plan a task before execution, prioritizing available skills and recommending scripts, subagents, or new skills where useful. | A brief, high-level execution plan with methods, reasons, expected outputs, and necessary dependencies; recommendations only. | [README](skills/planning/kane-task-planner/README.md) |
 
-### engineering — Development, maintenance, and delivery (9)
+### engineering — Development, maintenance, and delivery (10)
 
 | Skill | Use When | Output | Docs |
 | ----- | -------- | ------ | ---- |
 | [`kane-agent-harness`](skills/engineering/kane-agent-harness/SKILL.md) | Adopt or evolve reusable Agent development controls in a new or existing project, or maintain the shared templates. | Project-owned guidance, review procedures, an adoption record and a checked change set. | [README](skills/engineering/kane-agent-harness/README.md) |
+| [`kane-agent-context-audit`](skills/engineering/kane-agent-context-audit/SKILL.md) | Audit agent instructions and skills, then optionally compare their effects on real tasks with blinded evaluations. | Evidence for keeping or moving guidance, an optional scorecard, or authorized changes. | [README](skills/engineering/kane-agent-context-audit/README.md) |
 | [`kane-architecture-diagram`](skills/engineering/kane-architecture-diagram/SKILL.md) | Map components and their connections from a system description, repository, or deployment configuration. | A single HTML file with an inline SVG diagram. Copy the image, save a PNG, or download a PDF. | [README](skills/engineering/kane-architecture-diagram/README.md) |
 | [`kane-project-wiki`](skills/engineering/kane-project-wiki/SKILL.md) | Create a DeepWiki-style project wiki from source code and design documents, or update it after files change. | Markdown pages with Mermaid diagrams, source line references, design discrepancies, and an index mapping files to pages. | [README](skills/engineering/kane-project-wiki/README.md) |
 | [`it-system-skill-distiller`](skills/engineering/it-system-skill-distiller/SKILL.md) | Distill an IT business system into an AI-readable capability package. | Validated `distilled/` package structure. | [README](skills/engineering/it-system-skill-distiller/README.md) |
