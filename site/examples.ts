@@ -135,6 +135,11 @@ export const examples: Record<string, [zhTitle: string, enTitle: string, zhPromp
     "用 $kane-architecture-diagram 根据这个仓库和部署配置画一张架构图，让新同事能看懂一条订单请求从客户端到数据库会经过哪些服务。",
     "Use $kane-architecture-diagram to draw an architecture diagram from this repository and its deployment configuration. Show new teammates which services an order request passes through on its way from the client to the database.",
   ],
+  "kane-project-wiki": [
+    "项目 Wiki", "Project wiki",
+    "$kane-project-wiki 根据当前仓库和设计文档，在 docs/wiki/ 生成项目 Wiki。用 Mermaid 图讲清核心流程，标出源码行号和设计差异，在首页末尾按文件列出相关页面。",
+    "$kane-project-wiki Build a wiki in docs/wiki/ from this repository and its design documents. Trace key flows with Mermaid diagrams, cite source lines, flag design discrepancies, and end the overview with an index mapping files to pages.",
+  ],
   "it-system-skill-distiller": [
     "IT 系统能力提炼", "IT system capability extraction",
     "用 it-system-skill-distiller 从这个业务系统的代码和文档里提炼一份 Agent 能力包。",

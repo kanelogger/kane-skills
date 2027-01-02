@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test"
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -33,6 +33,62 @@ afterAll(async () => {
 test("copied skill packages pass static checks outside the repository", async () => {
   const res = await run([process.execPath, join(root, "scripts/check-skills.ts"), tmp])
   expect(res.code).toBe(0)
+})
+
+async function checkWiki(project: string, ...args: string[]) {
+  return run([process.execPath, skill("engineering/kane-project-wiki/scripts/check-wiki.ts"), project, ...args])
+}
+
+test("project wiki resolves links from each page and validates line labels with or without anchors", async () => {
+  const project = await mkdtemp(join(tmp, "wiki source "))
+  const wiki = join(project, "docs/wiki")
+  await mkdir(join(wiki, "modules"), { recursive: true })
+  await writeFile(join(project, "输入 file.ts"), "a\r\nb\r\n")
+  await writeFile(join(wiki, "index.md"), [
+    "[解析](modules/parser.md) [输入 file.ts:1-2](../../输入%20file.ts#L1-L2)",
+    "[external](https://example.org/) `[literal](missing)`",
+    "```md", "[example](missing)", "```",
+  ].join("\n"))
+  await writeFile(join(wiki, "modules/parser.md"), [
+    "[首页](../index.md) [讨论 10:30](../index.md) [输入 file.ts:2][src] [`输入 file.ts:1-2`](../../../输入%20file.ts)",
+    "", "[src]: <../../../输入 file.ts#L2>",
+  ].join("\n"))
+  const res = await checkWiki(project)
+  expect(res.code).toBe(0)
+  expect(res.out).toContain("2 页，6 个本地链接，3 处有效行号")
+})
+
+test("project wiki catches incorrect relative depth even for existing targets and rejects invalid ranges", async () => {
+  const project = await mkdtemp(join(tmp, "wiki errors "))
+  const wiki = join(project, "manual")
+  await mkdir(wiki)
+  await writeFile(join(project, "main.ts"), "a\nb\n")
+  await writeFile(join(wiki, "main.ts"), "shadow")
+  const page = [
+    "[main.ts:1](main.ts#L1)", "[main.ts:1](../main.ts#L2)", "[main.ts:3](../main.ts)",
+    "[zero](../main.ts#L0)", "[reverse](../main.ts#L2-L1)", "[syntax](../main.ts#L1-2)",
+    "[missing](modules/gone.md)", "![image](missing.svg)",
+  ].join("\n")
+  await writeFile(join(wiki, "index.md"), page)
+  const res = await checkWiki(project, "manual")
+  expect(res.code).toBe(1)
+  expect(res.out).toContain("8 个问题")
+  expect(res.err).toContain("实际指向 manual/main.ts")
+  expect(res.err).toContain("显示行号与锚点不符")
+  expect(res.err).toContain("文件共 2 行")
+  expect(res.err).toContain("modules/gone.md")
+  expect(await readFile(join(wiki, "index.md"), "utf8")).toBe(page)
+})
+
+test("project wiki will not follow relative links or symlinks to files outside the project", async () => {
+  const project = await mkdtemp(join(tmp, "wiki boundaries "))
+  const wiki = join(project, "docs/wiki")
+  await mkdir(wiki, { recursive: true })
+  await symlink(join(tmp, "README.md"), join(project, "outside.md"))
+  await writeFile(join(wiki, "index.md"), "[up](../../../README.md#L1) [alias](../../outside.md#L1)")
+  const res = await checkWiki(project)
+  expect(res.code).toBe(1)
+  expect(res.err.match(/目标超出项目/g)).toHaveLength(2)
 })
 
 test("checker rejects retired categories even when they contain no skills", async () => {

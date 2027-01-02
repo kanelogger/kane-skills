@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目 Wiki"
+  short_description: "从源码和设计文档生成可按文件变更增量更新的项目 Wiki"
+  default_prompt: "用 $kane-project-wiki 分析当前仓库和设计文档，在 docs/wiki/ 生成带 Mermaid 图和源码行号的项目 Wiki。"

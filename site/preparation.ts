@@ -107,6 +107,10 @@ export const preparation: Record<string, [zh: string, en: string]> = {
     "提供系统描述、可读的仓库或部署资料。若只想看某个子系统或某条调用链，注明它的范围。",
     "Provide a system description, a readable repository, or deployment files. If you want to focus on one subsystem or trace a particular request, specify its scope.",
   ],
+  "kane-project-wiki": [
+    "在可读源码、可写 Wiki 的项目中调用。可指定设计资料、变更文件或 Git 比较范围。批量检查链接和行号使用支持 Bun.markdown.render 的 Bun。",
+    "Run where the agent can read source files and write wiki pages. You can specify design documents, changed paths or a Git range. The link and line checker uses Bun with Bun.markdown.render.",
+  ],
   "it-system-skill-distiller": [
     "提供系统目录、现有资料和输出位置。动态验证还需要明确测试环境和操作权限。",
     "Provide the system directory, existing material, and an output location. Dynamic verification also needs a test environment and defined permissions.",
